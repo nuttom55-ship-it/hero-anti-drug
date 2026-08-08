@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คิดก่อนคลิก ชีวิตปลอดภัย สู่การสร้างภูมิคุ้มกันยาเสพติด</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Prompt Font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f0fdf4;
+        }
+        
+        /* ปรับการขยับของภาพให้ลอยเบาๆ นุ่มนวล (Gentle Float) */
+        .animate-gentle-float {
+            animation: gentleFloat 3s infinite ease-in-out;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-6px) rotate(0.5deg);
+            }
+        }
+
+        /* ปรับอนิเมชันสำหรับข้อความยินดีให้ขยับเบาๆ */
+        .animate-gentle-bounce {
+            animation: gentleBounce 2.5s infinite ease-in-out;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Container หลักของเกม -->
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-green-400 w-full max-w-2xl overflow-hidden relative min-h-[650px] flex flex-col justify-between">
+        
+        <!-- Header แสดงชื่อโรงเรียน ผู้จัดทำ และคะแนน -->
+        <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md">
+            
+            <!-- ส่วนแสดงชื่อโรงเรียนและผู้จัดทำ -->
+            <div class="bg-black/10 py-3 px-4 text-center border-b border-white/20">
+                <h1 class="text-xl md:text-2xl font-bold tracking-wide text-yellow-300 drop-shadow-sm">
+                    โรงเรียนวังวารีวนราษฎร์วัฒนา
+                </h1>
+                <p class="text-sm md:text-base font-medium text-emerald-100 mt-0.5">
+                    ผู้จัดทำ: นายฐิวกร พันธ์สระน้อย
+                </p>
+            </div>
+
+            <!-- ส่วนแสดงด่าน และ ดาว/เหรียญ -->
+            <div class="p-3 px-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">🛡️</span>
+                    <span id="stage-title" class="font-bold text-base md:text-lg">ด่านที่ 1/5</span>
+                </div>
+                <div class="flex space-x-3 text-base md:text-lg font-bold">
+                    <div class="bg-white/20 px-3 py-1 rounded-full flex items-center gap-1">
+                        <span>🌟</span> <span id="stars-count">0</span>
+                    </div>
+                    <div class="bg-white/20 px-3 py-1 rounded-full flex items-center gap-1">
+                        <span>🪙</span> <span id="coins-count">0</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- หน้า Welcome Screen -->
+        <div id="screen-welcome" class="p-6 text-center flex-1 flex flex-col justify-center items-center">
+            
+            <!-- รูปภาพหน้าแรก ขยับเบาๆ -->
+            <div class="mb-5 animate-gentle-float flex justify-center w-full px-4">
+                <div class="relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-green-400 to-emerald-500 rounded-3xl blur opacity-30 group-hover:opacity-100 transition duration-1000"></div>
+                    <img src="https://lh3.googleusercontent.com/d/1i2tbau5_um5s_bIskIWBhmTYEfbFi6cs" 
+                         alt="สื่อกิจกรรมโรงเรียนวังวารีวนราษฎร์วัฒนา" 
+                         class="relative max-h-60 sm:max-h-72 w-auto object-contain rounded-2xl border-4 border-emerald-400 shadow-xl bg-white p-1">
+                </div>
+            </div>
+
+            <h1 class="text-2xl md:text-3xl font-bold text-green-700 mb-2">คิดก่อนคลิก ชีวิตปลอดภัย</h1>
+            <h2 class="text-lg md:text-xl font-semibold text-emerald-600 mb-4">สู่การสร้างภูมิคุ้มกันยาเสพติด</h2>
+            
+            <p id="welcome-text" class="text-gray-600 mb-6 max-w-md text-sm md:text-base leading-relaxed">
+                มาร่วมมือกับ <span class="font-bold text-green-600">น้องฮีโร่</span> และ <span class="font-bold text-green-600">พี่โล่ป้องกัน</span> ผ่านภารกิจทั้ง 5 ด่าน เพื่อสะสมดาวและเหรียญเกราะป้องกันกันเลย!
+            </p>
+
+            <button onclick="startGame()" class="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold text-xl py-3 px-8 rounded-full shadow-lg transform transition active:scale-95 border-b-4 border-yellow-600 hover:shadow-xl">
+                🚀 เริ่มภารกิจเลย!
+            </button>
+        </div>
+
+        <!-- หน้า Game Screen (ด่าน 1-5 และ ควิซ) -->
+        <div id="screen-game" class="p-6 hidden flex-1 flex flex-col justify-between">
+            <div>
+                <!-- การแสดงผลภาพประกอบและสถานการณ์ -->
+                <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-200 mb-4 relative shadow-inner">
+                    <div class="flex flex-col sm:flex-row items-center gap-4 mb-2">
+                        <!-- ไอคอนประกอบประจำข้อ ขยับลอยเบาๆ -->
+                        <div id="stage-illustration" class="w-24 h-24 sm:w-28 sm:h-28 bg-white rounded-2xl border-2 border-emerald-300 flex items-center justify-center text-5xl sm:text-6xl shadow-md shrink-0 animate-gentle-float">
+                            🎁
+                        </div>
+                        <!-- กล่องข้อความสถานการณ์ -->
+                        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-100 flex-1 w-full relative">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-emerald-700">🦸‍♂️ น้องฮีโร่เจอเหตุการณ์:</span>
+                            </div>
+                            <p id="scenario-text" class="text-gray-800 text-sm md:text-base font-medium leading-relaxed">ข้อความสถานการณ์...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- คำถาม -->
+                <h3 id="question-text" class="text-base md:text-lg font-bold text-gray-800 mb-3 text-center bg-yellow-100 py-1.5 px-3 rounded-lg border border-yellow-300">คำถามจะอยู่ตรงนี้?</h3>
+
+                <!-- ปุ่มตัวเลือก 4 ตัวเลือก -->
+                <div id="options-container" class="grid grid-cols-1 gap-2.5">
+                    <!-- ตัวเลือกจะถูกสร้างด้วย JS -->
+                </div>
+            </div>
+
+            <!-- กล่องแสดงเฉลย / คำชื่นชม -->
+            <div id="feedback-box" class="hidden mt-4 p-4 rounded-xl text-center border-2">
+                <p id="feedback-text" class="font-bold text-base md:text-lg mb-2"></p>
+                <button id="next-btn" onclick="nextStage()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-full shadow transition">
+                    ไปต่อด่านถัดไป ➡️
+                </button>
+                <button id="retry-btn" onclick="retryStage()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-6 rounded-full shadow transition hidden">
+                    🔄 ลองใหม่อีกครั้ง
+                </button>
+            </div>
+        </div>
+
+        <!-- หน้า Certificate / สรุปผล (หน้าสุดท้าย) -->
+        <div id="screen-cert" class="p-6 text-center hidden flex-1 flex flex-col justify-center items-center">
+            
+            <!-- ข้อความตัวใหญ่ๆ ขยับลอยเบาๆ -->
+            <h1 class="text-4xl md:text-5xl font-black text-yellow-500 tracking-wider mb-2 drop-shadow-md animate-gentle-bounce">
+                ✨ เก่งมากเด็กๆ! ✨
+            </h1>
+            <h2 class="text-xl md:text-2xl font-bold text-green-700 mb-3">ยินดีด้วย! คุณคือฮีโร่ตัวจริง</h2>
+
+            <!-- รูปภาพหน้าสุดท้าย ขยับเบาๆ -->
+            <div class="mb-4 animate-gentle-float flex justify-center w-full px-4">
+                <div class="relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-yellow-400 to-amber-500 rounded-3xl blur opacity-40"></div>
+                    <img src="https://lh3.googleusercontent.com/d/17rBefVjovX_QGFWbq6qNMam34jX8ORuC" 
+                         alt="รูปฉลองจบภารกิจ" 
+                         class="relative max-h-56 sm:max-h-64 w-auto object-contain rounded-2xl border-4 border-yellow-400 shadow-2xl bg-white p-1">
+                </div>
+            </div>
+            
+            <div class="bg-yellow-50 border-4 border-yellow-300 rounded-2xl p-4 w-full max-w-md mb-5 shadow-inner">
+                <div class="text-3xl mb-1">🥇</div>
+                <h3 class="font-bold text-lg text-yellow-800">เกียรติบัตรฮีโร่เกราะทองคำ</h3>
+                <p class="text-gray-700 text-sm mt-1">ขอมอบให้ผู้กล้าที่มีสติ "คิดก่อนคลิก" และป้องกันตนเองจากสิ่งติดสารเสพติดได้ยอดเยี่ยม</p>
+                <div class="mt-2 text-xs text-yellow-900 font-semibold">
+                    โรงเรียนวังวารีวนราษฎร์วัฒนา
+                </div>
+                <div class="mt-3 flex justify-center gap-6 text-lg font-bold text-gray-800 border-t border-yellow-200 pt-2">
+                    <div>🌟 ดาวทั้งหมด: <span id="final-stars" class="text-amber-600">0</span>/5</div>
+                    <div>🪙 เหรียญทั้งหมด: <span id="final-coins" class="text-amber-600">0</span>/5</div>
+                </div>
+            </div>
+
+            <button onclick="resetGame()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition active:scale-95">
+                🔄 เล่นใหม่อีกครั้ง
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-gray-50 px-4 py-2 text-center text-xs text-gray-500 border-t flex flex-col sm:flex-row justify-between items-center gap-1">
+            <span>โรงเรียนวังวารีวนราษฎร์วัฒนา</span>
+            <span>สื่อการเรียนรู้ดิจิทัลเพื่อการป้องกันและสร้างภูมิคุ้มกันยาเสพติด (ป.1 - ป.3)</span>
+        </div>
+    </div>
+
+    <script>
+        // --- ระบบเสียงประกอบ (Sound Effects) ---
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // ฟังก์ชันสร้างเสียงฟรุ้งฟริ้งน่ารัก (Sparkle / Magic Chime Sound)
+        function playSparkleSound(isLong = false) {
+            initAudio();
+            const now = audioCtx.currentTime;
+            
+            // ชุดความถี่ตัวโน้ตดนตรีสดใส (C Major / Pentatonic Scale)
+            const freqs = isLong 
+                ? [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00] // สเกลยาวสำหรับหน้าจบ
+                : [659.25, 783.99, 1046.50, 1318.51, 1567.98]; // สเกลสั้นตอนตอบถูก
+
+            const step = isLong ? 0.08 : 0.06;
+
+            freqs.forEach((f, index) => {
+                const startTime = now + (index * step);
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, startTime);
+
+                // คุมเสียงให้นุ่มนวลน่ารักแบบกระดิ่งฟรุ้งฟริ้ง
+                gain.gain.setValueAtTime(0, startTime);
+                gain.gain.linearRampToValueAtTime(0.15, startTime + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.35);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(startTime);
+                osc.stop(startTime + 0.35);
+            });
+        }
+
+        function playCorrectSound() {
+            playSparkleSound(false); // เล่นเสียงฟรุ้งฟริ้งตอนตอบถูกต้อง
+        }
+
+        function playWrongSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(160, now + 0.25);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        }
+
+        // --- ข้อมูลเกม ---
+        const gameData = [
+            {
+                type: 'stage',
+                title: 'ด่านที่ 1: รู้จัก สิ่งแปลกปลอม',
+                icon: '🍬⚠️',
+                scenario: 'น้องฮีโร่เดินผ่านร้านค้าหน้าโรงเรียน มีคนแปลกหน้านำขนมซองสีสวยแปลกๆ ไม่มี อย. มายื่นให้ แล้วบอกว่า กินแล้วจะเรียนเก่ง อารมณ์ดีนะ',
+                question: 'น้องฮีโร่ควรทำอย่างไรดี?',
+                reward: 'star',
+                options: [
+                    { text: 'ยิ้มแล้วรับมาลองชิมดูนิดหน่อย', correct: false },
+                    { text: 'กล่าวขอบคุณ แล้วรีบวิ่งไปปฏิเสธกับคุณครูหรือผู้ปกครอง', correct: true },
+                    { text: 'หยิบมาเก็บใส่กระเป๋านักเรียนไว้ก่อน', correct: false },
+                    { text: 'ชวนเพื่อนๆ มาแบ่งกันกิน', correct: false }
+                ],
+                feedbackCorrect: 'ยอดเยี่ยมมาก! เราไม่ควรรับของจากคนแปลกหน้า เพราะอาจมีสารอันตรายผสมอยู่ครับ',
+                feedbackWrong: 'อ๊ะ! ยังไม่ปลอดภัยนะ ขนมไร้ฉลากหรือของจากคนแปลกหน้าอาจผสมสารเสพติดอันตราย ลองคิดใหม่อีกทีนะ!'
+            },
+            {
+                type: 'stage',
+                title: 'ด่านที่ 2: คาถา ปปฏิเสธ',
+                icon: '🛑🚭',
+                scenario: 'รุ่นพี่ที่รู้จักชวนน้องฮีโร่ไปหลังอาคารเรียน แล้วยื่นบุหรี่ไฟฟ้า หรือขนมผสมสารเสพติดให้ พร้อมพูดว่า ลองนิดเดียวเอง ไม่กล้าเหรอ เด็กปอดแหก!',
+                question: 'น้องฮีโร่ควรใช้คาถาปฏิเสธข้อไหนดี?',
+                reward: 'coin',
+                options: [
+                    { text: 'พูดว่า ไม่ครับ หนูไม่สนใจ แล้วรีบเดินเลี่ยงออกมาทันที', correct: true },
+                    { text: 'ลองสักคำเพื่อไม่ให้รุ่นพี่หัวเราะเยาะ', correct: false },
+                    { text: 'ยืนเกรงใจแล้วบอกว่า ขอคิดดูก่อนนะ', correct: false },
+                    { text: 'โมโหแล้วเข้าไปชกต่อยรุ่นพี่', correct: false }
+                ],
+                feedbackCorrect: 'เก่งมาก! การปฏิเสธอย่างมั่นใจและการเลี่ยงออกจากสถานการณ์เสี่ยงคือเกราะป้องกันที่ดีที่สุด!',
+                feedbackWrong: 'ยังไม่ใช่นะ! การเกรงใจหรือลองเสพเพราะคำท้าทายจะทำให้เราติดสารเสพติดได้ง่าย ลองเลือกใหม่อีกครั้ง!'
+            },
+            {
+                type: 'stage',
+                title: 'ด่านที่ 3: ตาดีได้ ตาร้ายเสีย',
+                icon: '🏚️🚫',
+                scenario: 'เลิกเรียนแล้ว เพื่อนชวนไปนั่งเล่นในห้องน้ำร้างหลังโรงเรียน เพราะเห็นมีกลุ่มคนกำลังมั่วสุมเสพสารบางอย่างกันอยู่',
+                question: 'น้องฮีโร่ควรทำอย่างไรให้ปลอดภัยที่สุด?',
+                reward: 'star',
+                options: [
+                    { text: 'เดินเข้าไปดูใกล้ๆ ด้วยความสงสัย', correct: false },
+                    { text: 'ไม่เข้าไปใกล้ ชวนเพื่อนไปเล่นในสนามเด็กเล่นที่มีครูดูแล และแจ้งครูทราบ', correct: true },
+                    { text: 'นั่งรอเพื่อนอยู่ใกล้ๆ แถวนั้น', correct: false },
+                    { text: 'แอบถ่ายรูปไว้เล่นๆ คนเดียว', correct: false }
+                ],
+                feedbackCorrect: 'ฉลาดมาก! การหลีกเลี่ยงพื้นที่อับสายตาและอยู่ในที่ปลอดภัย ช่วยให้เราไกลห่างจากยาเสพติดได้แน่นอน',
+                feedbackWrong: 'ระวังนะ! การเข้าใกล้สถานที่มั่วสุมมีความเสี่ยงสูงมาก ลองเลือกทางเลือกที่ปลอดภัยกว่านี้ดูนะ'
+            },
+            {
+                type: 'stage',
+                title: 'ด่านที่ 4: พลังแห่งความสุข',
+                icon: '⚽🎨',
+                scenario: 'วันเสาร์น้องฮีโร่รู้สึกเบื่อๆ และเหงา ไม่มีอะไรทำ เพื่อนบ้านมาชวนไปลองกิจกรรมต่างๆ เพื่อแก้เบื่อ',
+                question: 'กิจกรรมไหนที่จะช่วยสร้างภูมิคุ้มกันและทำให้ร่างกายแข็งแรงแจ่มใสที่สุด?',
+                reward: 'coin',
+                options: [
+                    { text: 'ชวนกันไปเล่นกีฬา วาดรูป หรืออ่านหนังสือที่สโมสรชุมชน', correct: true },
+                    { text: 'แอบไปทดลองลองดื่มเครื่องดื่มผสมสารแปลกๆ ที่พี่โตๆ ชวน', correct: false },
+                    { text: 'นั่งซึมอยู่ในห้องมืดๆ คนเดียวทั้งวัน', correct: false },
+                    { text: 'ชวนเพื่อนไปเดินเที่ยวในที่อับสายตาตอนกลางคืน', correct: false }
+                ],
+                feedbackCorrect: 'สุดยอดไปเลย! กิจกรรมดีๆ และการออกกำลังกายช่วยสร้างสารความสุขในสมอง โดยไม่ต้องพึ่งพายาเสพติดเลย!',
+                feedbackWrong: 'ทางเลือกนี้อาจทำให้เราเหงากว่าเดิมหรือเสี่ยงต่ออันตรายได้ ลองเลือกกิจกรรมที่ส่งเสริมสุขภาพดูใหม่นะ!'
+            },
+            {
+                type: 'stage',
+                title: 'ด่านที่ 5: สายด่วนฮีโร่',
+                icon: '📞👩‍🏫',
+                scenario: 'น้องฮีโร่เห็นเพื่อนในชั้นเรียนมีพฤติกรรมเปลี่ยนไป แอบซุกซ่อนสิ่งของคล้ายบุหรี่ไฟฟ้าไว้ในกระเป๋า และมีคนแปลกหน้ามารอพบหลังเลิกเรียน',
+                question: 'น้องฮีโร่ควรจัดการกับสถานการณ์นี้อย่างไร?',
+                reward: 'star',
+                options: [
+                    { text: 'เก็บเป็นความลับเพราะกลัวเพื่อนเลิกคบ', correct: false },
+                    { text: 'รีบไปบอกคุณครูประจำชั้น หรือผู้ปกครองให้ช่วยเหลือเพื่อนทันที', correct: true },
+                    { text: 'เข้าไปขู่เอาเงินเพื่อน แลกกับการไม่บอกครู', correct: false },
+                    { text: 'ไปบอกเพื่อนคนอื่นให้ช่วยกันบูลลี่เพื่อนคนนี้', correct: false }
+                ],
+                feedbackCorrect: 'ถูกต้องที่สุด! การแจ้งผู้ใหญ่ที่ไว้ใจได้คือการช่วยชีวิตเพื่อนและปกป้องโรงเรียนของเราให้ปลอดภัย!',
+                feedbackWrong: 'การเงียบเฉยหรือทำร้ายเพื่อนไม่ได้ช่วยแก้ปัญหา ลองตั้งสติแล้วเลือกวิธีช่วยเพื่อนอย่างถูกต้องดูนะ!'
+            },
+            {
+                type: 'quiz',
+                title: 'ภารกิจสรุป ข้อ 1 จาก 3',
+                icon: '🧠💔',
+                scenario: 'แบบทดสอบทบทวนความรู้เพื่อรับเกียรติบัตรฮีโร่',
+                question: 'สิ่งใด ไม่ใช่ โทษของยาเสพติด?',
+                reward: 'coin',
+                options: [
+                    { text: 'ทำลายสมองและความจำ', correct: false },
+                    { text: 'ทำให้ร่างกายแข็งแรง สดใส', correct: true },
+                    { text: 'ทำให้เสียเงินทองและเสียอนาคต', correct: false },
+                    { text: 'ทำให้ครอบครัวและคนที่รักเราเสียใจ', correct: false }
+                ],
+                feedbackCorrect: 'เก่งมาก! ยาเสพติดมีแต่โทษและทำลายสุขภาพ ไม่มีประโยชน์เลยครับ',
+                feedbackWrong: 'ยังไม่ถูกนะ! ลองอ่านคำถามดีๆ ว่าสิ่งใด ไม่ใช่ โทษของยาเสพติด'
+            },
+            {
+                type: 'quiz',
+                title: 'ภารกิจสรุป ข้อ 2 จาก 3',
+                icon: '❌🍬',
+                scenario: 'แบบทดสอบทบทวนความรู้เพื่อรับเกียรติบัตรฮีโร่',
+                question: 'หากมีคนนำขนมที่ไม่รู้จักมาให้ชิม เราต้องใช้หลักการใด?',
+                reward: 'star',
+                options: [
+                    { text: 'ชิมก่อนค่อยตัดสินใจ', correct: false },
+                    { text: 'คิดก่อนรับ ปฏิเสธทันที ไม่รับของจากคนแปลกหน้า', correct: true },
+                    { text: 'รับไว้แล้วเอาไปขายต่อ', correct: false },
+                    { text: 'หยิบมาดมดูว่ามีกลิ่นไหม', correct: false }
+                ],
+                feedbackCorrect: 'ถูกต้อง! ต้องคิดก่อนรับ และปฏิเสธคนแปลกหน้าทันที',
+                feedbackWrong: 'ยังไม่ปลอดภัยนะ! เราต้องไม่รับของกินจากคนแปลกหน้าเด็ดขาด'
+            },
+            {
+                type: 'quiz',
+                title: 'ภารกิจสรุป ข้อ 3 จาก 3',
+                icon: '👨‍👩‍👧‍👦🏫',
+                scenario: 'แบบทดสอบทบทวนความรู้เพื่อรับเกียรติบัตรฮีโร่',
+                question: 'ใครคือบุคคลที่เราควรแจ้งขอความช่วยเหลือมากที่สุดเมื่อเจอเรื่องเสี่ยงยาเสพติด?',
+                reward: 'coin',
+                options: [
+                    { text: 'คุณครูและพ่อแม่ผู้ปกครอง', correct: true },
+                    { text: 'คนแปลกหน้าแถวหน้าโรงเรียน', correct: false },
+                    { text: 'แก๊งรุ่นพี่ที่ชอบชวนทำผิดกฎ', correct: false },
+                    { text: 'ไม่บอกใครเลย เก็บไว้คนเดียว', correct: false }
+                ],
+                feedbackCorrect: 'ยอดเยี่ยม! พ่อแม่และคุณครูคือผู้ใหญ่ที่ไว้ใจได้มากที่สุดครับ',
+                feedbackWrong: 'ยังไม่ถูกนะ! ลองเลือกคนที่ไว้ใจได้และพร้อมจะช่วยเหลือเราจริงๆ'
+            }
+        ];
+
+        let currentStageIndex = 0;
+        let stars = 0;
+        let coins = 0;
+
+        function startGame() {
+            initAudio(); 
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            loadStage();
+        }
+
+        function loadStage() {
+            const data = gameData[currentStageIndex];
+            
+            document.getElementById('stage-title').innerText = data.title;
+            document.getElementById('stage-illustration').innerText = data.icon;
+            document.getElementById('scenario-text').innerText = data.scenario;
+            document.getElementById('question-text').innerText = data.question;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition font-medium text-gray-700 shadow-sm flex items-start gap-2 bg-white active:scale-[0.99]";
+                btn.innerHTML = `<span class="bg-emerald-100 text-emerald-800 rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">${idx+1}</span> <span>${opt.text}</span>`;
+                btn.onclick = () => checkAnswer(opt.correct);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(isCorrect) {
+            const data = gameData[currentStageIndex];
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackText = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('next-btn');
+            const retryBtn = document.getElementById('retry-btn');
+
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(b => b.disabled = true);
+
+            feedbackBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                playCorrectSound();
+
+                if (data.reward === 'star') stars++;
+                if (data.reward === 'coin') coins++;
+                
+                document.getElementById('stars-count').innerText = stars;
+                document.getElementById('coins-count').innerText = coins;
+
+                feedbackBox.className = "mt-4 p-4 rounded-xl text-center border-2 bg-green-50 border-green-300 text-green-800 animate-fade-in";
+                feedbackText.innerText = data.feedbackCorrect;
+                
+                nextBtn.classList.remove('hidden');
+                retryBtn.classList.add('hidden');
+            } else {
+                playWrongSound();
+
+                feedbackBox.className = "mt-4 p-4 rounded-xl text-center border-2 bg-red-50 border-red-300 text-red-800 animate-fade-in";
+                feedbackText.innerText = data.feedbackWrong;
+
+                nextBtn.classList.add('hidden');
+                retryBtn.classList.remove('hidden');
+            }
+        }
+
+        function retryStage() {
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(b => b.disabled = false);
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        function nextStage() {
+            currentStageIndex++;
+            if (currentStageIndex < gameData.length) {
+                loadStage();
+            } else {
+                showCertificate();
+            }
+        }
+
+        function showCertificate() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-cert').classList.remove('hidden');
+            
+            document.getElementById('final-stars').innerText = stars;
+            document.getElementById('final-coins').innerText = coins;
+
+            // เล่นเสียงฟรุ้งฟริ้งยาวเฉลิมฉลองหน้าสุดท้าย
+            playSparkleSound(true);
+        }
+
+        function resetGame() {
+            currentStageIndex = 0;
+            stars = 0;
+            coins = 0;
+            document.getElementById('stars-count').innerText = 0;
+            document.getElementById('coins-count').innerText = 0;
+            
+            document.getElementById('screen-cert').classList.add('hidden');
+            document.getElementById('screen-welcome').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
